@@ -1,0 +1,170 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Drawing.Printing;
+using System.Text;
+using System.Windows.Forms;
+
+namespace EmployeeManagementSystem
+{
+    public partial class ViewEmployee : Form
+    {
+        public ViewEmployee()
+        {
+            InitializeComponent();
+        }
+        private void LoadEmployeeIds()
+        {
+            AutoCompleteStringCollection ids =
+                new AutoCompleteStringCollection();
+
+            Con.Open();
+
+            SqlCommand cmd = new SqlCommand(
+                "SELECT EmpId FROM Employees", Con);
+
+            SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                ids.Add(dr["EmpId"].ToString());
+            }
+
+            dr.Close();
+            Con.Close();
+
+            txtEmpId.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            txtEmpId.AutoCompleteSource = AutoCompleteSource.CustomSource;
+            txtEmpId.AutoCompleteCustomSource = ids;
+        }
+
+        SqlConnection Con = new SqlConnection(
+            @"Data Source=DESKTOP-AFFC36F;Initial Catalog=EmployeeDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True");
+        private void fetchempdata()
+        {
+            try
+            {
+                Con.Open();
+
+                string query = "SELECT * FROM Employees WHERE EmpId='" + txtEmpId.Text + "'";
+
+                SqlCommand cmd = new SqlCommand(query, Con);
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                if (dr.Read())
+                {
+                    lblEmpId.Text = dr["EmpId"].ToString();
+                    lblEmpName.Text = dr["EmpName"].ToString();
+                    lblEmpAddress.Text = dr["EmpAddress"].ToString();
+                    lblEmpGender.Text = dr["EmpGender"].ToString();
+                    lblEmpPosition.Text = dr["EmpPosition"].ToString();
+                    lblEmpBirthDate.Text = Convert.ToDateTime(dr["EmpBirthDate"]).ToShortDateString();
+                    lblEmpPhone.Text = dr["EmpPhone"].ToString();
+                    lblEmpEducation.Text = dr["EmpEducation"].ToString();
+                }
+                else
+                {
+                    MessageBox.Show("Employee Not Found");
+                }
+
+                Con.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+
+                if (Con.State == ConnectionState.Open)
+                {
+                    Con.Close();
+                }
+            }
+        }
+        private void label5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label9_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ViewEmployee_Load(object sender, EventArgs e)
+        {
+            LoadEmployeeIds();
+
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            fetchempdata();
+        }
+
+        private void label10_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
+
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            printPreviewDialog1.Document = printDocument1;
+            printPreviewDialog1.ShowDialog();
+        }
+
+        private void printPreviewDialog1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void printDocument1_PrintPage(object sender, PrintPageEventArgs e)
+        {
+            e.Graphics.DrawString("EMPLOYEE DETAILS", new Font("Segoe UI", 22, FontStyle.Bold), Brushes.OrangeRed, new Point(280, 80));
+
+            e.Graphics.DrawString("Employee ID       : " + lblEmpId.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 160));
+            e.Graphics.DrawString("Employee Name     : " + lblEmpName.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 200));
+            e.Graphics.DrawString("Address           : " + lblEmpAddress.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 240));
+            e.Graphics.DrawString("Gender            : " + lblEmpGender.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 280));
+            e.Graphics.DrawString("Position          : " + lblEmpPosition.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 320));
+            e.Graphics.DrawString("Birth Date        : " + lblEmpBirthDate.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 360));
+            e.Graphics.DrawString("Phone             : " + lblEmpPhone.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 400));
+            e.Graphics.DrawString("Education         : " + lblEmpEducation.Text, new Font("Segoe UI", 14), Brushes.Black, new Point(180, 440));
+
+            e.Graphics.DrawString("Generated by Employee Management System", new Font("Segoe UI", 10, FontStyle.Italic), Brushes.Gray, new Point(230, 520));
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            Home home = new Home();
+            home.Show();
+            this.Hide();
+        }
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Enter)
+            {
+                btnRefresh.PerformClick(); // Refresh
+                return true;
+            }
+
+            if (keyData == Keys.Escape)
+            {
+                btnHome.PerformClick(); // Home
+                return true;
+            }
+
+            if (keyData == (Keys.Control | Keys.P))
+            {
+                btnPrint.PerformClick(); // Print
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+    }
+
+}
